@@ -1,0 +1,36 @@
+# Render Blueprint - Stadium Booking API
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: stadium-booking-api
+    runtime: php
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader
+      php artisan config:cache
+      php artisan route:cache
+      php artisan view:cache
+      php artisan migrate --force
+      php artisan db:seed --force
+    startCommand: php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        generateValue: true
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stadium-booking-db
+          property: connectionString
+    healthCheckPath: /api/v1/health
+
+databases:
+  - name: stadium-booking-db
+    databaseName: stadium_booking
+    plan: free
